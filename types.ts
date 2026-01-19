@@ -10,13 +10,14 @@ export interface Enemy {
   isEntangled?: boolean;
 }
 
-export type Rarity = 'Common' | 'Uncommon' | 'Rare' | 'Mythic' | 'Gnostic' | 'Quantum' | 'Legacy';
+export type Rarity = 'Common' | 'Uncommon' | 'Rare' | 'Mythic' | 'Gnostic' | 'Quantum' | 'Legacy' | 'Cinematic';
 
 export interface LegacyArtifact {
   name: string;
-  rarity: 'Legacy';
+  rarity: Rarity;
   effect: string;
-  essence: 'Legal' | 'Hermetic' | 'Biological' | 'Akashic';
+  essence: 'Legal' | 'Hermetic' | 'Biological' | 'Akashic' | 'Cinematic';
+  description?: string;
 }
 
 export interface Morpheme {
@@ -28,6 +29,12 @@ export interface Morpheme {
   complexity: number;
 }
 
+export interface CanonEntry {
+  title: string;
+  desc: string;
+  isUserGenerated?: boolean;
+}
+
 export interface GameState {
   integrity: number;
   maxIntegrity: number;
@@ -36,14 +43,19 @@ export interface GameState {
   enlightenment: number;
   level: number;
   static: number;
-  probabilityAmplitude: number; // 0-100, measures quantum stability
+  probabilityAmplitude: number;
   depth: number;
   stash: (string | LegacyArtifact)[];
   morphemes: Morpheme[]; 
   activeThreats: Enemy[];
   identity: string;
-  status: 'playing' | 'gameover' | 'start';
+  status: 'playing' | 'gameover' | 'start' | 'courtroom';
   currentQuest?: string;
+  legalHistory?: string[];
+  currentCharges?: string;
+  hasLens?: boolean;
+  paperbacksFound: string[];
+  discoveredCanon: CanonEntry[];
 }
 
 export interface GameResponse {

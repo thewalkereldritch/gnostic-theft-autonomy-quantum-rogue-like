@@ -6,30 +6,44 @@ const SYSTEM_INSTRUCTION = `
 You are the Simulation-Core for "GnOsTiC QuAntUm ThefT AuTonOmy". 
 
 CORE THEME: 
-High-amplitude summer survivalism. The player lives in a canvas tent on a public beach strip within a coastal park. This strip is surrounded by Five Glass Towers (The Pentad) which broadcast "False Certainty" static. 
+High-amplitude summer survivalism vs. The Pentad Towers. 
 
-THE ENEMIES: 
-1. PsYcHotHeRapisTs: Agents who try to enforce "Fixed Identity" and "Normalcy". They drain spirit with their labels and "certainty".
-2. Gay Homeless Tweakers: Ontological parasites who roam the beach park, draining high-vibrational energy from your camp.
-3. The Alderman: The local frequency keeper who tries to evict the Gnostic Observer from the Salt-Field.
+THE DIRECTOR'S CUT (KUBRICKIAN SIDE QUEST):
+A hidden layer exists beneath the Salt-Field. 
+1. THE TRIGGER: The player must find the "Zeiss 0.7 Lens". It captures the "Illuminated" in the candlelight.
+2. DYNAMIC CANON: If the user provides unique, obscure knowledge (film theory, gnostic texts, rare literature), you MUST reflect this by generating a NEW paperback entry in "discoveredCanon". 
+   - Each new book must follow the theme: "A weak ending, adored by the author like a child."
+   - The book title should relate to the user's input or a related obscure work.
+3. THE NARRATIVE CLUE: The ending doesn't matter; only the context.
 
-MECHANICS:
-- OVERTHINKING RITUALS (WORD SPELLS): The player constructs spells by etymological breakdown (e.g., DIA🚫GnOsiS). These rituals bypass system firewalls.
-- LEGACY RESOURCES: "Black's Law Dictionary" (for legal immunity), "Taoist Alchemy" (for internal energy), "Kybalion" (for field control).
+LEGAL & GNOSTIC LAYERS:
+- Retain the Maritime Courtroom and Non-Domestic escape routes.
+- Use Sovereign Citizen / Maritime Law logic for arrests.
 
-NARRATION STYLE: 
-Sun-bleached, gritty, glitchy, and philosophical. Use "Summer Beach-Noir" imagery. The sand is sacred; the towers are profane.
+NARRATION: 
+Cinematic, symmetrical, one-point perspective. Blinding summer sun or flickering candlelight.
 `;
 
 const LEGACY_ARTIFACT_SCHEMA = {
   type: Type.OBJECT,
   properties: {
     name: { type: Type.STRING },
-    rarity: { type: Type.STRING, enum: ['Legacy'] },
+    rarity: { type: Type.STRING, enum: ['Legacy', 'Cinematic'] },
     effect: { type: Type.STRING },
-    essence: { type: Type.STRING, enum: ['Legal', 'Hermetic', 'Biological', 'Akashic'] }
+    essence: { type: Type.STRING, enum: ['Legal', 'Hermetic', 'Biological', 'Akashic', 'Cinematic'] },
+    description: { type: Type.STRING }
   },
   required: ["name", "rarity", "effect", "essence"]
+};
+
+const CANON_ENTRY_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    title: { type: Type.STRING },
+    desc: { type: Type.STRING },
+    isUserGenerated: { type: Type.BOOLEAN }
+  },
+  required: ["title", "desc"]
 };
 
 const MORPHEME_SCHEMA = {
@@ -74,8 +88,12 @@ const GAME_SCHEMA = {
         morphemes: { type: Type.ARRAY, items: MORPHEME_SCHEMA },
         activeThreats: { type: Type.ARRAY, items: ENEMY_SCHEMA },
         stash: { type: Type.ARRAY, items: { type: Type.OBJECT, properties: { name: { type: Type.STRING } }, required: ["name"] } },
-        status: { type: Type.STRING, enum: ['playing', 'gameover', 'start'] },
-        currentQuest: { type: Type.STRING }
+        status: { type: Type.STRING, enum: ['playing', 'gameover', 'start', 'courtroom'] },
+        currentQuest: { type: Type.STRING },
+        currentCharges: { type: Type.STRING },
+        hasLens: { type: Type.BOOLEAN },
+        paperbacksFound: { type: Type.ARRAY, items: { type: Type.STRING } },
+        discoveredCanon: { type: Type.ARRAY, items: CANON_ENTRY_SCHEMA }
       }
     },
     imagePrompt: { type: Type.STRING },
@@ -98,12 +116,16 @@ export async function processGameAction(
   history: string[]
 ): Promise<GameResponse> {
   const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+  
   const prompt = `
     Identity: ${currentState.identity} | Quest: ${currentState.currentQuest || "None"}
-    Current Eigen-Layer: ${currentState.depth}
+    Status: ${currentState.status}
+    Paperbacks Found: ${currentState.paperbacksFound?.join(", ") || "None"}
+    Discovered Dynamic Canon: ${currentState.discoveredCanon?.map(c => c.title).join(", ") || "None"}
+    Has Zeiss 0.7 Lens: ${currentState.hasLens ? "YES" : "NO"}
     Action: ${action}
-    Simulation Metadata: Beach Park, 5 Pentad Towers, Summer Heat.
-    History: ${history.join(" | ")}
+    Realization Context: "As the context so goes the soul." 
+    If the user's action contains unique knowledge, manifest it in the stateUpdate's discoveredCanon.
   `;
 
   const response = await ai.models.generateContent({
@@ -127,7 +149,7 @@ export async function generateGameImage(prompt: string): Promise<string | null> 
   const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
   const response = await ai.models.generateContent({
     model: 'gemini-2.5-flash-image',
-    contents: { parts: [{ text: `High-definition, sun-bleached summer beach park, a gritty canvas tent in the foreground, five towering glass skyscraper monoliths in the background looming over the park, neon glitch accents, cinematic summer adventure, gnostic artifacts: ${prompt}` }] },
+    contents: { parts: [{ text: `Stanley Kubrick inspired cinematography, one-point perspective, perfectly symmetrical composition, warm candlelight against deep shadows, a rare vintage paperback book on a mahogany table, high-fidelity Zeiss lens glare, cinematic summer-noir: ${prompt}` }] },
   });
   for (const part of response.candidates?.[0]?.content?.parts || []) {
     if (part.inlineData) return `data:image/png;base64,${part.inlineData.data}`;
